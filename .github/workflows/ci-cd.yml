@@ -40,19 +40,14 @@ jobs:
 
       - name: Lint with flake8
         run: |
-          flake8 api/ --max-line-length=100 --statistics --count \
-            --exclude=__pycache__,migrations
+          flake8 api/ --max-line-length=100 --statistics --count             --exclude=__pycache__,migrations
 
       - name: Run tests with coverage
         env:
           ENVIRONMENT: test
           SECRET_KEY: test-secret-key
         run: |
-          python -m pytest tests/ -v \
-            --cov=api \
-            --cov-report=term-missing \
-            --cov-report=xml:coverage.xml \
-            --cov-fail-under=80
+          python -m pytest tests/ -v             --cov=api             --cov-report=term-missing             --cov-report=xml:coverage.xml             --cov-fail-under=80
 
       - name: Upload coverage report
         if: always()
@@ -82,12 +77,12 @@ jobs:
           docker stop nlp-api-test
 
   # ──────────────────────────────────────────────────
-  # Deploy (main branch only)
+  # Deploy to Docker Hub (requires DOCKER_HUB_USERNAME + DOCKER_HUB_TOKEN secrets)
   # ──────────────────────────────────────────────────
   deploy:
     runs-on: ubuntu-latest
     needs: [ci, docker-build]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DOCKER_HUB_ENABLED == 'true'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
